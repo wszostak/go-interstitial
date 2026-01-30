@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Ochrona Antybotowa</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); text-align: center; max-width: 400px; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #3498db; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 20px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .status { color: #555; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Weryfikacja...</h2>
+        <p>Potwierdź, że jesteś człowiekiem, poruszając myszką lub dotykając ekranu.</p>
+        <div class="loader"></div>
+        <div id="status" class="status">Przygotowanie zadania...</div>
+    </div>
+
+    <script>
+        let interacted = false;
+        const events = ['mousemove', 'touchstart', 'keydown', 'scroll'];
+        const setInteracted = () => { 
+            interacted = true; 
+            document.getElementById('status').innerText = "Wykryto aktywność. Obliczanie...";
+            events.forEach(e => window.removeEventListener(e, setInteracted));
+        };
+        events.forEach(e => window.addEventListener(e, setInteracted));
+
+        async function solve() {
+            const nonce = "{{.Nonce}}";
+            const diff = "{{.Difficulty}}";
+            let solution = 0;
+            
+            while (true) {
+                const msg = new TextEncoder().encode(nonce + solution);
+                const hashBuffer = await crypto.subtle.digest('SHA-256', msg);
+                const hash = Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+                
+                if (hash.startsWith(diff)) break;
+                solution++;
+                if (solution % 1000 === 0) await new Promise(r => setTimeout(r, 1)); // Nie zamrażaj UI
+            }
+
+            // Czekaj dodatkową sekundę, by dać czas na interakcję
+            setTimeout(() => {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.innerHTML = `
+                    <input type="hidden" name="nonce" value="${nonce}">
+                    <input type="hidden" name="solution" value="${solution}">
+                    <input type="hidden" name="interaction" value="${interacted ? '1' : '0'}">
+                `;
+                document.body.appendChild(form);
+                form.submit();
+            }, 1000);
+        }
+        solve();
+    </script>
+</body>
+</html>

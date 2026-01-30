@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Status Challenge</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; background: #f6f7f9; color: #111; }
+    main { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .card { width: min(680px, 92vw); background: #fff; border-radius: 14px; padding: 24px 28px; box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 12px; font-size: 1.5rem; }
+    .meta { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; }
+    .ok { color: #1b7f3a; }
+    .bad { color: #b42318; }
+    a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <h1>Status challenge</h1>
+      <p>Cookie: <span class="meta">{{.CookieValue}}</span></p>
+      <p>
+        Wynik walidacji:
+        {{if .Valid}}
+          <strong class="ok">OK</strong>
+        {{else}}
+          <strong class="bad">NIEPOPRAWNY</strong>
+        {{end}}
+      </p>
+      {{if not .Valid}}
+        <p><a href="/challenge">Spróbuj ponownie</a></p>
+      {{end}}
+    </section>
+  </main>
+</body>
+</html>
