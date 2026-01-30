@@ -2,6 +2,7 @@
 /bin/
 /pkg/
 /app
+config.yaml
 
 # Go toolchain artifacts
 *.exe
